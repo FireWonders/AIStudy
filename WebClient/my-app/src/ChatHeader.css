@@ -1,0 +1,22 @@
+.chat-header-container {
+  height: 48px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #202225;
+  box-shadow: 0 1px 0 rgba(0,0,0,.2),0 1.5px 0 rgba(0,0,0,.05),0 2px 0 rgba(0,0,0,.05);
+}
+
+.channel-title {
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.channel-hash {
+  font-size: 24px;
+  color: #8e9297;
+  margin-right: 8px;
+}
