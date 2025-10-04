@@ -20,6 +20,10 @@
   max-width: 85%;
 }
 
+.message-container-wide {
+  max-width: 95%;
+}
+
 .message-container.user {
   flex-direction: row-reverse;
   align-self: flex-end;
@@ -119,6 +123,8 @@
   font-family: inherit;
   font-size: 16px;
   box-sizing: border-box;
+  height: 66px; /* Fixed height to prevent layout shifts */
+  overflow-y: auto; /* Add a scrollbar when content overflows */
 }
 
 .no-conversation-selected {

@@ -45,6 +45,29 @@
     border-top: none;
 }
 
+.answer-text {
+  color: #dcddde;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: pre-wrap; /* Respect newlines in the answer */
+}
+
+.media-container {
+  margin-top: 10px;
+  padding: 10px;
+  background-color: #2f3136;
+  border-radius: 5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.generated-image {
+  max-width: 100%;
+  height: auto;
+  margin-top: 10px;
+  border-radius: 4px;
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

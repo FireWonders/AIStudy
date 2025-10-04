@@ -17,7 +17,7 @@ function ChatWindow({ activeConversation, input, setInput, handleSend, isLoading
 
   useEffect(() => {
     scrollToBottom();
-  }, [activeConversation, isLoading]);
+  }, [activeConversation?.messages.length, isLoading]);
 
   // Helper to format the timestamp for each message.
   const formatTimestamp = (date) => {
@@ -34,7 +34,7 @@ function ChatWindow({ activeConversation, input, setInput, handleSend, isLoading
         {activeConversation ? (
           activeConversation.messages.map((message, index) => (
             // [3.2. 메시지 목록] Each message container has alignment controlled by the sender.
-            <div key={index} className={`message-container ${message.sender}`}>
+            <div key={index} className={`message-container ${message.sender} ${(message.plotlyGraph || message.tableData) ? 'message-container-wide' : ''}`}>
               {/* [3.2. 메시지 목록] Avatar for the sender. */}
               <div className="avatar-container">
                 {message.sender === 'user' ? <FaUserCircle size={40} /> : <FaRobot size={40} />}
@@ -50,8 +50,10 @@ function ChatWindow({ activeConversation, input, setInput, handleSend, isLoading
                 {message.sender === 'bot' ? (
                   <BotMessage 
                     thinking={message.thinking}
-                    command={message.command}
+                    toolUse={message.toolUse}
                     answer={message.answer}
+                    plotlyGraph={message.plotlyGraph}
+                    tableData={message.tableData}
                   />
                 ) : (
                   // [3.2. 말풍선 효과] User messages have a simple text bubble.

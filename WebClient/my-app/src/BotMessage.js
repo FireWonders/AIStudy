@@ -1,27 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import './BotMessage.css';
+import PlotlyChart from './PlotlyChart';
+import DataTable from './DataTable'; // Import the new component
 
-// [3.2. LLM 답변 형식] Renders the bot's complex message with collapsible sections.
-function BotMessage({ thinking, command, answer }) {
-  // State to manage the sequential appearance of the message sections.
-  const [visibleSection, setVisibleSection] = useState('thinking');
-
-  // This effect simulates the sequential revealing of the bot's response.
-  useEffect(() => {
-    const timeouts = [];
-    if (thinking) {
-      timeouts.push(setTimeout(() => setVisibleSection('command'), 700));
+function BotMessage({ thinking, toolUse, answer, plotlyGraph, tableData }) {
+  // This component renders sections for thinking, tool use, and the final answer.
+  
+  let toolDisplayName = 'Tool'; // Default name
+  if (toolUse) {
+    // Extracts the tool name (e.g., "calculator") from the string "Tool: calculator\n..."
+    const match = toolUse.match(/Tool: (\w+)/);
+    if (match && match[1]) {
+      // Capitalize the first letter for display: "calculator" -> "Calculator"
+      const toolName = match[1];
+      toolDisplayName = toolName.charAt(0).toUpperCase() + toolName.slice(1);
     }
-    if (command) {
-      timeouts.push(setTimeout(() => setVisibleSection('answer'), 1400));
-    }
-
-    return () => timeouts.forEach(clearTimeout);
-  }, [thinking, command]);
+  }
 
   return (
     <div className="bot-message-container">
-      {/* The 'thinking' section, collapsible by default. */}
+
+
+      {/* The 'thinking' section, displayed if the `thinking` prop exists. */}
       {thinking && (
         <details className="bot-message-section">
           <summary>Thinking...</summary>
@@ -30,20 +30,37 @@ function BotMessage({ thinking, command, answer }) {
           </div>
         </details>
       )}
-      {/* The 'command' section, appears after 'thinking' and is collapsible. */}
-      {(visibleSection === 'command' || visibleSection === 'answer') && command && (
+      {/* The 'toolUse' section, displayed if the `toolUse` prop exists. */}
+      {toolUse && (
         <details className="bot-message-section">
-          <summary>Command</summary>
+          <summary>Tool Use : {toolDisplayName}</summary>
           <div className="section-content">
-            <pre><code>{command}</code></pre>
+            <pre><code>{toolUse}</code></pre>
           </div>
         </details>
       )}
-      {/* The final 'answer' section, appears last and is always visible. */}
-      {(visibleSection === 'answer') && answer && (
+      {/* The final 'answer' section, which can contain text, a graph, or a table. */}
+      {(answer || plotlyGraph || tableData) && (
         <div className="bot-message-section answer-section">
             <div className="section-content">
-                {answer}
+                {answer && (
+                  <div
+                    className="answer-text"
+                    style={{ color: '#dcddde', display: 'block', fontSize: '16px' }}
+                  >
+                    {answer}
+                  </div>
+                )}
+                {plotlyGraph && (
+                  <div className="media-container">
+                    <PlotlyChart graph={plotlyGraph} />
+                  </div>
+                )}
+                {tableData && (
+                  <div className="media-container">
+                    <DataTable data={tableData} />
+                  </div>
+                )}
             </div>
         </div>
       )}

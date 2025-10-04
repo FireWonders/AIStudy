@@ -65,10 +65,16 @@ function App() {
         // The history sent to the backend should include the new user message
         const currentHistory = updatedConversations.find(c => c.id === activeConversationId)?.messages || [];
 
+        // Normalize the history for the backend API, which expects a `text` property.
+        const apiHistory = currentHistory.map(msg => ({
+          text: msg.text || msg.answer || '', // Ensure text is always a string
+          sender: msg.sender,
+        }));
+
         const response = await fetch('http://localhost:8000/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ history: currentHistory }),
+          body: JSON.stringify({ history: apiHistory }),
         });
 
         if (!response.ok) {
@@ -81,9 +87,17 @@ function App() {
         setConversations(prevConversations => {
           return prevConversations.map(conv => {
             if (conv.id === activeConversationId) {
+              const newBotMessage = {
+                sender: 'bot',
+                timestamp: new Date(),
+                answer: botResponse.answer,
+                toolUse: botResponse.toolUse,
+                plotlyGraph: botResponse.plotlyGraph,
+                tableData: botResponse.tableData,
+              };
               return {
                 ...conv,
-                messages: [...conv.messages, { text: botResponse, sender: 'bot', timestamp: new Date() }],
+                messages: [...conv.messages, newBotMessage],
               };
             }
             return conv;
@@ -99,9 +113,9 @@ function App() {
                 const errorMessage = {
                     sender: 'bot',
                     timestamp: new Date(),
-                    answer: `Error communicating with backend: ${error.message}`
+                    answer: `Error: ${error.message}`,
                 };
-                return { ...conv, messages: [...conv.messages, { text: errorMessage, sender: 'bot', timestamp: new Date() }] };
+                return { ...conv, messages: [...conv.messages, errorMessage] };
               }
               return conv;
             });
