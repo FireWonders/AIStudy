@@ -45,47 +45,70 @@ function App() {
     setActiveConversationId(newConversation.id);
   };
 
-  // [2. 핵심 기능 - LLM 통신] Handles sending a user message and simulating an LLM response.
-  const handleSend = () => {
+  // [2. 핵심 기능 - LLM 통신] Handles sending a user message and calling the backend API.
+  const handleSend = async () => {
     if (input.trim() && activeConversationId) {
-      // Add user message to the state.
+      const userMessage = { text: input, sender: 'user', timestamp: new Date() };
+      
+      // Immediately update the UI with the user's message
       const updatedConversations = conversations.map(conv => {
         if (conv.id === activeConversationId) {
-          return {
-            ...conv,
-            messages: [...conv.messages, { text: input, sender: 'user', timestamp: new Date() }],
-          };
+          return { ...conv, messages: [...conv.messages, userMessage] };
         }
         return conv;
       });
       setConversations(updatedConversations);
       setInput('');
-      // [3.2. 로딩 인디케이터] Show loading spinner.
       setIsLoading(true);
 
-      // Simulate LLM response with a delay.
-      setTimeout(() => {
+      try {
+        // The history sent to the backend should include the new user message
+        const currentHistory = updatedConversations.find(c => c.id === activeConversationId)?.messages || [];
+
+        const response = await fetch('http://localhost:8000/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ history: currentHistory }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const botResponse = await response.json();
+
+        // Add the bot's response to the conversation
         setConversations(prevConversations => {
-          const updatedConversationsWithBot = prevConversations.map(conv => {
+          return prevConversations.map(conv => {
             if (conv.id === activeConversationId) {
               return {
                 ...conv,
-                // [3.2. LLM 답변 형식] The bot response has a complex structure.
-                messages: [...prevConversations.find(c => c.id === activeConversationId).messages, {
-                  sender: 'bot',
-                  timestamp: new Date(),
-                  thinking: 'The user wants to know the project status. I should check the latest commits.',
-                  command: 'git log -n 1',
-                  answer: 'The latest commit was 2 hours ago by John Doe, with the message: "Fix: Bug in payment processing"'
-                }],
+                messages: [...conv.messages, { text: botResponse, sender: 'bot', timestamp: new Date() }],
               };
             }
             return conv;
           });
-          return updatedConversationsWithBot;
         });
+
+      } catch (error) {
+        console.error("Failed to fetch from backend:", error);
+        // Optionally, add an error message to the chat
+        setConversations(prevConversations => {
+            return prevConversations.map(conv => {
+              if (conv.id === activeConversationId) {
+                const errorMessage = {
+                    sender: 'bot',
+                    timestamp: new Date(),
+                    answer: `Error communicating with backend: ${error.message}`
+                };
+                return { ...conv, messages: [...conv.messages, { text: errorMessage, sender: 'bot', timestamp: new Date() }] };
+              }
+              return conv;
+            });
+          });
+      } finally {
         setIsLoading(false);
-      }, 500); // Reduced delay to start the streaming simulation faster
+      }
     }
   };
 
